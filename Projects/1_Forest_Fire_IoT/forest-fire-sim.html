@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edge-AI Forest Fire Detection – Simulator</title>
+<meta name="claude:search" content="Interactive simulation of an ESP32 IoT forest fire detection network. Wildfire spreads on a forest grid while sensor nodes read temperature, humidity, smoke and flame, run an edge risk model, fuse sensors, and send GPS-tagged LoRa or Wi-Fi alerts to a dashboard. Compares single-sensor and fused false alarms.">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--tx:#1b2a1f;--mut:#5d6b61;--bd:#d6ddd6;--ac:#2f7d4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1712;--card:#18231b;--tx:#e6efe8;--mut:#93a597;--bd:#2a3a2e;--ac:#5fc283}}
+:root[data-theme="dark"]{--bg:#0f1712;--card:#18231b;--tx:#e6efe8;--mut:#93a597;--bd:#2a3a2e;--ac:#5fc283}
+html,body{height:auto;margin:0}body{background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif;padding:12px}
+h1{font-size:18px;margin:0 0 2px}p.s{margin:0 0 10px;color:var(--mut);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px}.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.map{flex:1 1 440px;min-width:0}canvas{width:100%;max-width:100%;border-radius:6px;display:block}
+.side{flex:1 1 260px;display:flex;flex-direction:column;gap:12px}
+label{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin:4px 0;color:var(--mut)}label input[type=range]{width:55%}
+button,select{font:inherit;padding:5px 9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}.btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.m{display:grid;grid-template-columns:1fr 1fr;gap:6px}.m div{background:var(--bg);border-radius:6px;padding:6px}.m b{display:block;font-size:17px}.m span{font-size:11px;color:var(--mut)}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:3px 6px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}th:first-child,td:first-child{text-align:left}tr.sel{background:var(--bg)}tbody tr{cursor:pointer}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+#log{max-height:190px;overflow:auto;font-size:12px}#log div{padding:3px 0;border-bottom:1px solid var(--bd)}.tp{color:#d9442b}.fp{color:#c58a00}
+h3{font-size:13px;margin:0 0 6px}
+</style>
+<style>
+.app-nav{max-width:1160px;margin:0 auto 10px;display:flex;align-items:center;justify-content:space-between}
+.brand-mini{display:flex;align-items:center;gap:8px;font-weight:800;text-decoration:none;color:var(--tx)}
+.brand-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#f59e0b,#1e7a46);display:grid;place-items:center;color:#fff}
+.nav-links{display:flex;align-items:center;gap:6px}
+.nav-links a{text-decoration:none;color:var(--mut);padding:7px 10px;border-radius:7px}
+.nav-links a:hover{background:var(--card);color:var(--tx)}
+.nav-links .nav-login{border:1px solid var(--bd);color:var(--tx)}
+</style>
+</head><body>
+<nav class="app-nav" aria-label="Main navigation">
+  <a class="brand-mini" href="forest-fire-home.html"><span class="brand-mark">◎</span><span>WildGuard</span></a>
+  <div class="nav-links"><a href="forest-fire-home.html">Home</a><a class="nav-login" href="forest-fire-login.html">Sign out</a></div>
+</nav>
+<h1>Edge-AI IoT Forest Fire Detection – Simulator</h1>
+<p class="s">12 ESP32 nodes (temperature, humidity, smoke, flame, GPS) · edge risk model · multi-sensor fusion · LoRa/Wi-Fi alerts. Click the forest to ignite a fire.</p>
+<div class="row">
+<div class="card map"><canvas id="map" width="640" height="440"></canvas>
+<div class="btns" style="margin-top:8px"><button class="p" id="run">Pause</button><button id="rnd">Ignite random</button><button id="fa">Inject false alarm</button><button id="rst">Reset</button>
+<select id="spd"><option value="1">1×</option><option value="3" selected>3×</option><option value="8">8×</option></select>
+<select id="lnk"><option value="auto">Link: Auto</option><option value="lora">Link: LoRa</option><option value="wifi">Link: Wi-Fi</option></select></div>
+<div style="font-size:12px;color:var(--mut)">Legend: green tree · orange burning · dark burnt · ring colour = node risk (green/amber/orange/red) · ▲ gateway</div></div>
+<div class="side">
+<div class="card"><h3>Environment</h3>
+<label>Temperature °C <input type="range" id="at" min="20" max="45" value="33"><span id="atv"></span></label>
+<label>Humidity % <input type="range" id="ah" min="10" max="90" value="35"><span id="ahv"></span></label>
+<label>Wind speed <input type="range" id="ws" min="0" max="15" value="6"><span id="wsv"></span></label>
+<label>Wind toward ° (0=E, 90=S) <input type="range" id="wd" min="0" max="359" value="20"><span id="wdv"></span></label>
+<label><span>Random false-alarm events (sun glare, dust)</span><input type="checkbox" id="auto" checked></label></div>
+<div class="card"><h3>Performance</h3><div class="m" id="met"></div></div></div></div>
+<div class="row" style="margin-top:12px">
+<div class="card wide" style="flex:2 1 420px"><h3>Sensor nodes (click a row to plot)</h3><table><thead><tr><th>Node</th><th>GPS</th><th>T °C</th><th>RH %</th><th>Smoke</th><th>Flame</th><th>Risk</th><th>Class</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="card" style="flex:1 1 300px"><h3 id="ct">Node trace</h3><canvas id="ch" width="360" height="170"></canvas></div></div>
+<div class="card" style="margin-top:12px"><h3>Early-warning log (forest authority dashboard)</h3><div id="log"><div style="color:var(--mut)">No alerts yet.</div></div></div>
+<script>
+const W=64,H=44,C=10,$=id=>document.getElementById(id),g=()=>Math.random()+Math.random()+Math.random()-1.5,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const LAT=13.70,LON=75.64,GW={x:W-3,y:2};
+let grid,age,nodes,t,burn,S,sel=0,running=true,ev;
+const CL=[["Low","#3fae5f"],["Moderate","#e0b100"],["High","#ee7a1f"],["Fire likely","#d9302a"]];
+function init(){grid=new Uint8Array(W*H);age=new Uint16Array(W*H);t=0;burn=[];sel=0;
+S={ign:null,first:null,tp:0,fp:0,bTP:0,bFP:0,lat:[],lost:0,alerts:0};
+nodes=[];for(let i=0;i<12;i++){const x=Math.round(8+(i%4)*16+(Math.random()*6-3)),y=Math.round(6+Math.floor(i/4)*15+(Math.random()*6-3));
+nodes.push({id:"N"+(i+1),x,y,lat:LAT+(H/2-y)*9e-5,lon:LON+(x-W/2)*9e-5,T:33,Hm:35,Sm:20,F:0,dT:0,pT:33,risk:0,cls:0,streak:0,fa:false,ba:false,glare:0,dust:0,tx:0,h:[]})}
+$("log").innerHTML='<div style="color:var(--mut)">No alerts yet.</div>';ev=60}
+function ignite(x,y){if(x<0||y<0||x>=W||y>=H||grid[y*W+x])return;grid[y*W+x]=1;age[y*W+x]=0;burn.push([x,y]);if(S.ign===null)S.ign=t}
+function params(){return{amb:+$("at").value,ah:+$("ah").value,ws:+$("ws").value,wd:+$("wd").value*Math.PI/180}}
+function step(){t++;const P=params(),dry=cl((1-P.ah/100)*1.4+(P.amb-20)/50,.1,2),nb=[];
+for(const b of burn){age[b[1]*W+b[0]]++;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=b[0]+dx,y=b[1]+dy;
+if(x<0||y<0||x>=W||y>=H||grid[y*W+x])continue;const c=Math.cos(Math.atan2(dy,dx)-P.wd),p=cl(.05*dry*(1+P.ws*.07*c)*(dx&&dy?.7:1),.003,.6);if(Math.random()<p)nb.push([x,y])}}
+for(const n of nb)ignite(n[0],n[1]);
+burn=burn.filter(b=>{if(age[b[1]*W+b[0]]>30){grid[b[1]*W+b[0]]=2;return false}return true});
+if($("auto").checked&&--ev<=0){falseAlarm();ev=40+Math.random()*50|0}
+for(const n of nodes){let heat=0,fl=0,sm=0,near=false;
+for(const b of burn){const dx=b[0]-n.x,dy=b[1]-n.y,d=Math.hypot(dx,dy);if(d>22)continue;if(d<12)near=true;
+if(d<14)heat+=Math.exp(-d/3.5);if(d<9)fl+=Math.exp(-d/2.5);sm+=Math.exp(-d/7)*(1+.6*Math.cos(Math.atan2(n.y-b[1],n.x-b[0])-P.wd))}
+n.T=P.amb+heat*5+g()*.6;n.Hm=cl(P.ah-heat*2+g()*1.5,5,99);n.Sm=Math.max(0,15+sm*35+g()*3+(n.dust>0?110:0));n.F=cl(fl*.45+g()*.02+(n.glare>0?.85:0),0,1);
+n.glare--;n.dust--;n.dT=.7*n.dT+.3*(n.T-n.pT);n.pT=n.T;
+const z=-3.2+.9*(n.T-30)/15+.8*(60-n.Hm)/30+1.6*(n.Sm-20)/100+3*n.F+.5*n.dT;n.risk=1/(1+Math.exp(-z));n.cls=n.risk<.25?0:n.risk<.5?1:n.risk<.75?2:3;
+const v=(n.T-P.amb>4)+(n.Sm>90)+(n.F>.5);
+const bc=n.F>.5||n.Sm>90||n.T-P.amb>8;if(bc&&!n.ba){n.ba=true;near?S.bTP++:S.bFP++}else if(!bc)n.ba=false;
+n.streak=(n.risk>.7&&v>=2)?n.streak+1:0;
+if(n.streak>=3&&!n.fa){n.fa=true;alertNode(n,near)}else if(v==0&&n.risk<.3)n.fa=false;
+n.h.push([n.T,n.Sm,n.F,n.risk]);if(n.h.length>120)n.h.shift()}}
+function alertNode(n,truth){const m=$("lnk").value,d=Math.hypot(n.x-GW.x,n.y-GW.y);let link=m==="auto"?(d<25?"Wi-Fi":"LoRa"):m==="wifi"?"Wi-Fi":"LoRa",ms,lost=false;
+if(link==="Wi-Fi"){if(m==="wifi"&&d>=25){lost=Math.random()<.5}ms=100+Math.random()*150}else{ms=350+Math.random()*550;if(Math.random()<.1){ms+=1500;S.lost++}}
+if(lost){link="Wi-Fi→LoRa";ms+=900}
+S.lat.push(ms);S.alerts++;n.tx=t+3;truth?S.tp++:S.fp++;if(truth&&S.first===null)S.first=t;
+const el=document.createElement("div");el.className=truth?"tp":"fp";
+el.textContent=`t=${t}s  ${truth?"FIRE CONFIRMED":"FALSE ALARM"}  ${n.id}  GPS ${n.lat.toFixed(5)}, ${n.lon.toFixed(5)}  risk ${(n.risk*100|0)}%  ${link} ${ms|0} ms`;
+const L=$("log");if(S.alerts===1)L.innerHTML="";L.prepend(el)}
+function falseAlarm(){const n=nodes[Math.random()*12|0];if(Math.random()<.5)n.glare=6;else n.dust=8}
+const hx=["#2e7d32","#348a38"];
+function draw(){const c=$("map").getContext("2d");
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=grid[y*W+x];c.fillStyle=s==0?hx[(x*7+y*3)%2]:s==1?(Math.random()<.5?"#ff8a1f":"#ffcf33"):"#2a2522";c.fillRect(x*C,y*C,C,C)}
+for(const n of nodes){if(n.tx>t){c.strokeStyle="#fff";c.setLineDash([4,3]);c.beginPath();c.moveTo(n.x*C+5,n.y*C+5);c.lineTo(GW.x*C+5,GW.y*C+5);c.stroke();c.setLineDash([])}
+c.fillStyle="#0b1410";c.beginPath();c.arc(n.x*C+5,n.y*C+5,8,0,7);c.fill();c.lineWidth=3;c.strokeStyle=CL[n.cls][1];c.stroke();c.lineWidth=1;
+c.fillStyle="#fff";c.font="9px sans-serif";c.fillText(n.id.slice(1),n.x*C+(n.id.length>2?1:3),n.y*C+8)}
+c.fillStyle="#4aa3ff";c.beginPath();c.moveTo(GW.x*C+5,GW.y*C-4);c.lineTo(GW.x*C+13,GW.y*C+12);c.lineTo(GW.x*C-3,GW.y*C+12);c.fill();
+const P=params();c.fillStyle="#fff";c.font="12px sans-serif";c.fillText(`t=${t}s  wind ${P.ws} →${(P.wd*180/Math.PI|0)}°  burning ${burn.length}`,8,432)}
+function ui(){const P=params();$("atv").textContent=P.amb;$("ahv").textContent=P.ah;$("wsv").textContent=P.ws;$("wdv").textContent=$("wd").value;
+$("tb").innerHTML=nodes.map((n,i)=>`<tr class="${i==sel?"sel":""}" onclick="sel=${i};ui()"><td>${n.id}</td><td>${n.lat.toFixed(4)},${n.lon.toFixed(4)}</td><td>${n.T.toFixed(1)}</td><td>${n.Hm.toFixed(0)}</td><td>${n.Sm.toFixed(0)}</td><td>${n.F.toFixed(2)}</td><td>${(n.risk*100).toFixed(0)}%</td><td><span class="dot" style="background:${CL[n.cls][1]}"></span>${CL[n.cls][0]}</td></tr>`).join("");
+const av=S.lat.length?S.lat.reduce((a,b)=>a+b)/S.lat.length:0,dd=S.first!==null&&S.ign!==null?S.first-S.ign:null,prec=S.tp+S.fp?S.tp/(S.tp+S.fp)*100:null,bp=S.bTP+S.bFP?S.bTP/(S.bTP+S.bFP)*100:null;
+const f=(l,v)=>`<div><b>${v}</b><span>${l}</span></div>`;
+$("met").innerHTML=f("Detection delay",dd===null?"–":dd+" s")+f("Avg alert latency",av?av.toFixed(0)+" ms":"–")+f("Fused: true / false alarms",S.tp+" / "+S.fp)+f("Single-sensor: true / false",S.bTP+" / "+S.bFP)+f("Fused precision",prec===null?"–":prec.toFixed(0)+"%")+f("Single-sensor precision",bp===null?"–":bp.toFixed(0)+"%");
+const n=nodes[sel],c=$("ch").getContext("2d");$("ct").textContent="Trace – "+n.id;c.clearRect(0,0,360,170);c.strokeStyle="rgba(128,128,128,.4)";c.strokeRect(0,0,360,170);
+[[0,P.amb,P.amb+40,"#e5533d","Temp"],[1,0,200,"#8a8f98","Smoke"],[2,0,1,"#f0a020","Flame"],[3,0,1,"#7a4bd6","Risk"]].forEach(([k,a,b,col,nm],j)=>{c.strokeStyle=col;c.beginPath();n.h.forEach((r,i)=>{const x=i*3,y=165-cl((r[k]-a)/(b-a),0,1)*155;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.fillStyle=col;c.font="10px sans-serif";c.fillText(nm,6+j*50,12)})}
+$("map").onclick=e=>{const r=e.target.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);ignite(x,y)};
+$("run").onclick=()=>{running=!running;$("run").textContent=running?"Pause":"Resume"};
+$("rnd").onclick=()=>ignite(Math.random()*W|0,Math.random()*H|0);$("fa").onclick=falseAlarm;$("rst").onclick=()=>{init();ui()};
+["at","ah","ws","wd"].forEach(i=>$(i).oninput=ui);
+init();ui();let last=0;
+setInterval(()=>{if(running){for(let i=0;i<+$("spd").value;i++)step();ui()}draw()},200);
+</script></body></html>

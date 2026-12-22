@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WildGuard | Forest Fire Early Warning</title>
+  <style>
+    :root{--ink:#17261b;--muted:#66756b;--green:#1f7044;--green2:#2f9558;--cream:#f5f7f2;--line:#dde5dc}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--cream)}
+    nav{height:72px;padding:0 max(24px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(255,255,255,.92)}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:20px}
+    .brand-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#efb11b,#27784a)}
+    .nav-links{display:flex;align-items:center;gap:8px}
+    .nav-links a{text-decoration:none;color:var(--muted);padding:9px 12px;border-radius:8px;font-weight:600}
+    .nav-links a:hover{color:var(--ink);background:#edf2ec}
+    .nav-links .login{color:var(--ink);border:1px solid var(--line);background:#fff}
+    .hero{min-height:520px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:50px;max-width:1180px;margin:auto;padding:54px 24px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#e9f3ec;color:#276b43;padding:8px 12px;font-size:13px;font-weight:800}
+    .pulse{width:8px;height:8px;border-radius:50%;background:#35a563;box-shadow:0 0 0 5px #d1e7d8}
+    h1{font-size:clamp(44px,6vw,72px);line-height:.98;letter-spacing:-4px;margin:22px 0}
+    h1 span{color:var(--green)}
+    .hero-copy>p{max-width:600px;color:var(--muted);font-size:18px;line-height:1.65}
+    .actions{display:flex;gap:10px;margin-top:26px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:13px 18px;text-decoration:none;font-weight:800}
+    .btn-primary{background:var(--green);color:#fff;box-shadow:0 12px 24px rgba(31,112,68,.18)}
+    .btn-secondary{border:1px solid var(--line);background:#fff;color:var(--ink)}
+    .map-panel{height:430px;border-radius:28px;overflow:hidden;position:relative;background:#d9e6ce;box-shadow:0 24px 60px rgba(44,72,50,.14)}
+    .map-panel:before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 20% 20%,#87b177 0 2%,transparent 3%),radial-gradient(circle at 72% 35%,#84ad72 0 3%,transparent 4%),radial-gradient(circle at 45% 70%,#9abe86 0 4%,transparent 5%),linear-gradient(135deg,#dce9cf,#bed2b0)}
+    .network{position:absolute;inset:38px}.node{position:absolute;width:18px;height:18px;border:4px solid #fff;border-radius:50%;background:#3aa260;box-shadow:0 5px 14px rgba(31,112,68,.35)}
+    .node:after{content:"";position:absolute;inset:-9px;border:1px solid rgba(255,255,255,.8);border-radius:50%}
+    .n1{left:18%;top:22%}.n2{left:63%;top:13%;background:#e7b52e}.n3{right:14%;top:58%;background:#df6b35}.n4{left:38%;bottom:18%}.n5{left:10%;bottom:31%}.gateway{position:absolute;right:20%;top:31%;width:32px;height:32px;border-radius:9px;background:#1d5f40;color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px rgba(29,95,64,.25)}
+    .alert-card{position:absolute;left:24px;bottom:24px;width:260px;padding:16px;border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 16px 35px rgba(43,67,48,.16)}
+    .alert-card strong{display:block;font-size:14px}.alert-card span{display:block;margin-top:5px;color:var(--muted);font-size:12px}.alert-status{float:right;padding:5px 7px;border-radius:6px;background:#fff1d9;color:#9b6600;font-size:11px;font-weight:800}
+    .features{background:#fff;border-top:1px solid var(--line);padding:36px 24px}
+    .feature-grid{max-width:1180px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .feature{border:1px solid var(--line);border-radius:14px;padding:20px}.feature-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#edf5ef;color:var(--green)}.feature h3{margin:15px 0 7px}.feature p{margin:0;color:var(--muted);line-height:1.55;font-size:14px}
+    @media(max-width:800px){nav{height:auto;padding-top:12px;padding-bottom:12px}.hero{grid-template-columns:1fr;padding-top:38px}.map-panel{height:360px}h1{letter-spacing:-2px}.feature-grid{grid-template-columns:1fr}.nav-links a:not(.login){display:none}}
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="forest-fire-home.html"><span class="brand-mark">◎</span>WildGuard</a>
+    <div class="nav-links"><a href="forest-fire-home.html">Home</a><a href="forest-fire-sim.html">Simulator</a><a class="login" href="forest-fire-login.html">Sign in</a></div>
+  </nav>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> Live edge-AI monitoring</div>
+        <h1>Protect forests.<br><span>Act before fire.</span></h1>
+        <p>WildGuard combines distributed IoT sensors, edge intelligence and GPS-based alerts to give forest teams a faster, more reliable early warning.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="forest-fire-sim.html">Open live simulator →</a>
+          <a class="btn btn-secondary" href="forest-fire-login.html">Sign in to dashboard</a>
+        </div>
+      </div>
+      <div class="map-panel" aria-label="Forest sensor network preview">
+        <div class="network"><span class="node n1"></span><span class="node n2"></span><span class="node n3"></span><span class="node n4"></span><span class="node n5"></span><span class="gateway">▲</span></div>
+        <div class="alert-card"><span class="alert-status">EARLY ALERT</span><strong>Node N7 · Moderate risk</strong><span>GPS 13.7001, 75.6398 · 14:32:08</span></div>
+      </div>
+    </section>
+    <section class="features">
+      <div class="feature-grid">
+        <article class="feature"><div class="feature-icon">⌁</div><h3>Multi-sensor fusion</h3><p>Temperature, humidity, smoke and flame readings are combined to reduce false alarms.</p></article>
+        <article class="feature"><div class="feature-icon">⌖</div><h3>Location-aware alerts</h3><p>GPS coordinates and signal information reach authorities immediately.</p></article>
+        <article class="feature"><div class="feature-icon">◎</div><h3>Edge-first detection</h3><p>Risk decisions run close to the forest with LoRa and Wi-Fi communication.</p></article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

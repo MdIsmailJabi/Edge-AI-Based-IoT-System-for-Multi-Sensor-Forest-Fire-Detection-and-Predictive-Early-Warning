@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in | WildGuard</title>
+  <style>
+    :root{--ink:#17261b;--muted:#68766d;--green:#237548;--line:#dce4dd}
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:#f3f6f1}
+    .shell{min-height:100vh;display:grid;grid-template-columns:1fr 520px}
+    .visual{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(20,73,45,.22),rgba(10,45,27,.82)),linear-gradient(135deg,#779a64,#1e5538)}
+    .visual:before{content:"";position:absolute;inset:-10%;background:radial-gradient(circle at 20% 25%,rgba(205,224,173,.45) 0 2px,transparent 3px),radial-gradient(circle at 70% 70%,rgba(205,224,173,.35) 0 2px,transparent 3px);background-size:38px 38px}
+    .visual-content{position:relative;height:100%;padding:52px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+    .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:20px;font-weight:800}.brand-mark{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+    .visual-copy{max-width:520px}.visual-copy h1{font-size:54px;line-height:1.02;letter-spacing:-3px;margin:0 0 18px}.visual-copy p{font-size:17px;line-height:1.6;color:rgba(255,255,255,.78)}
+    .visual-status{display:flex;align-items:center;gap:10px;font-size:13px}.visual-status i{width:9px;height:9px;border-radius:50%;background:#79d995;box-shadow:0 0 0 5px rgba(121,217,149,.16)}
+    .panel{display:grid;place-items:center;background:#fbfcfa;padding:40px}.login-box{width:min(380px,100%)}
+    .mobile-brand{display:none}.login-box h2{font-size:30px;margin:0 0 8px}.subtitle{margin:0 0 28px;color:var(--muted)}
+    label{display:block;margin:16px 0 7px;font-size:13px;font-weight:800}.input-wrap{position:relative}.input-wrap span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8a978e}
+    input{width:100%;height:48px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 14px 0 40px;font:inherit;color:var(--ink);outline:none}input:focus{border-color:#68a681;box-shadow:0 0 0 3px rgba(47,149,88,.11)}
+    .row{display:flex;align-items:center;justify-content:space-between;margin:14px 0 20px;font-size:13px}.row label{margin:0;font-weight:500}.check{display:flex;align-items:center;gap:7px}.check input{width:16px;height:16px;padding:0}.row a{text-decoration:none;color:var(--green);font-weight:700}
+    .submit{width:100%;height:48px;border:0;border-radius:9px;background:var(--green);color:#fff;font:inherit;font-weight:800;cursor:pointer}.submit:hover{background:#1b633a}
+    .back{display:block;text-align:center;margin-top:18px;color:var(--muted);text-decoration:none;font-size:13px}.error{display:none;margin:12px 0;padding:10px;border-radius:8px;background:#fdeeee;color:#9b3d3d;font-size:13px}
+    @media(max-width:850px){.shell{grid-template-columns:1fr}.visual{display:none}.panel{min-height:100vh}.mobile-brand{display:flex;color:var(--ink);text-decoration:none;margin-bottom:44px;font-weight:800}.mobile-brand .brand-mark{background:#eaf3ec;color:var(--green);border:0}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="visual">
+      <div class="visual-content">
+        <a class="brand" href="forest-fire-home.html"><span class="brand-mark">◎</span>WildGuard</a>
+        <div class="visual-copy"><h1>Forest vigilance,<br>from the edge.</h1><p>Monitor live sensor nodes, validate alerts and coordinate a faster response from one unified dashboard.</p></div>
+        <div class="visual-status"><i></i> 12 sensor nodes · Network operational</div>
+      </div>
+    </section>
+    <section class="panel">
+      <form class="login-box" id="loginForm">
+        <a class="mobile-brand" href="forest-fire-home.html"><span class="brand-mark">◎</span>WildGuard</a>
+        <h2>Welcome back</h2>
+        <p class="subtitle">Sign in to access the forest monitoring dashboard.</p>
+        <label for="email">Email address</label>
+        <div class="input-wrap"><span>@</span><input id="email" type="email" placeholder="officer@forest.gov" required></div>
+        <label for="password">Password</label>
+        <div class="input-wrap"><span>●</span><input id="password" type="password" placeholder="Enter your password" minlength="4" required></div>
+        <div class="row"><label class="check"><input type="checkbox"> Remember me</label><a href="#">Forgot password?</a></div>
+        <div class="error" id="error">Please enter a valid email and password.</div>
+        <button class="submit" type="submit">Sign in to dashboard</button>
+        <a class="back" href="forest-fire-home.html">← Back to home</a>
+      </form>
+    </section>
+  </main>
+  <script>
+    document.getElementById("loginForm").addEventListener("submit",function(e){
+      e.preventDefault();
+      document.getElementById("error").style.display="none";
+      window.location.href="forest-fire-sim.html";
+    });
+  </script>
+</body>
+</html>
